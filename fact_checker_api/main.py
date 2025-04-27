@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 import httpx
 import google.generativeai as genai
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, HttpUrl, model_validator
 from typing import Optional, List, Any
 from bs4 import BeautifulSoup
@@ -76,6 +77,14 @@ class CheckResponse(BaseModel):
 
 
 app = FastAPI(title="Fact Checker API", version="1.0")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # or ["http://localhost:5173"] for SvelteKit dev server
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 async def fetch_url_content(url: str) -> str | None:
