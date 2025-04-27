@@ -1,3 +1,4 @@
+from enum import Enum
 import os
 import logging
 from io import BytesIO
@@ -69,10 +70,19 @@ class SearchResult(BaseModel):
     document_snippet: str
 
 
+class VerdictType(str, Enum):
+    SUPPORTED = "Supported"
+    CONTRADICTED = "Contradicted"
+    INSUFFICIENT = "Insufficient Information"
+    MIXED = "Mixed/Complex"
+    UNKNOWN = "Unknown"
+
+
 class CheckResponse(BaseModel):
     query_type: str
     query_content_preview: str
-    verdict: str
+    verdict: VerdictType
+    verdict_explanation: str
     supporting_articles: List[SearchResult] = []
 
 
@@ -233,7 +243,7 @@ async def search_news_collector(
 
 async def generate_verdict(
     original_input: Any, input_type: str, context_articles: List[SearchResult]
-) -> str:
+) -> (VerdictType, str):
     """Uses Gemini to generate a verdict based on input and context."""
     prompt_parts = []
 
@@ -283,9 +293,27 @@ async def generate_verdict(
             except Exception:
                 return "Verdict generation failed due to an unknown issue or content blocking."
 
+        verdict_explanation = response.text.strip()
+        prompt_parts = [
+            "This is a fact-checking verdict based on the following text:",
+            verdict_explanation,
+            "State one of the following for the verdict only, no other text:\n\n",
+            ", ".join([', '.join(verdict.value for verdict in VerdictType)])
+        ]
+        response = await model_to_use.generate_content_async(prompt_parts)
+
+        if not response.candidates:
+            logging.warning("Verdict explanation generation failed or was blocked.")
+            try:
+                feedback = response.prompt_feedback
+                logging.warning(f"Prompt Feedback: {feedback}")
+                return "Verdict explanation generation failed. The request may have been blocked due to safety settings or other issues."
+            except Exception:
+                return "Verdict explanation generation failed due to an unknown issue or content blocking."
+
         verdict = response.text.strip()
         logging.info("Generated verdict successfully.")
-        return verdict
+        return verdict, verdict_explanation
     except Exception as e:
         logging.error(f"Error generating verdict with Gemini: {e}")
 
@@ -365,7 +393,7 @@ async def check_content(request: CheckRequest):
             "Skipping news collector search due to missing or placeholder query text."
         )
 
-    verdict = await generate_verdict(
+    verdict, verdict_explanation = await generate_verdict(
         original_input_for_llm, input_type, related_articles
     )
 
@@ -373,6 +401,7 @@ async def check_content(request: CheckRequest):
         query_type=input_type,
         query_content_preview=query_content_preview,
         verdict=verdict,
+        verdict_explanation=verdict_explanation,
         supporting_articles=related_articles,
     )
 
