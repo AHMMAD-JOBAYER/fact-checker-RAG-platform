@@ -11,22 +11,19 @@ from fastapi.responses import JSONResponse
 from fastapi_utils.tasks import repeat_every
 
 from embeddings_tools import HuggingFaceEmbeddingFunction
+from feeds import feeds_dict
 
 load_dotenv()
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-RSS_FEED_URLS_STR = os.getenv("RSS_FEED_URLS")
 CHROMADB_PATH = os.getenv("CHROMADB_PATH", "./chroma_db_data")
 COLLECTION_NAME = os.getenv("COLLECTION_NAME", "news_articles")
 FETCH_INTERVAL_SECONDS = int(os.getenv("FETCH_INTERVAL_SECONDS", 300))
 
 if not GEMINI_API_KEY:
     raise ValueError("GEMINI_API_KEY not found in environment variables.")
-if not RSS_FEED_URLS_STR:
-    raise ValueError("RSS_FEED_URLS not found in environment variables.")
-RSS_FEED_URLS = [url.strip() for url in RSS_FEED_URLS_STR.split(",") if url.strip()]
-if not RSS_FEED_URLS:
-    raise ValueError("No valid RSS_FEED_URLS found after parsing.")
+if len(feeds_dict) == 0:
+    raise ValueError("No valid rss feed urls found")
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -157,7 +154,7 @@ async def process_rss_entry(entry):
 async def fetch_and_process_feeds():
     """Fetches all configured RSS feeds and processes new entries."""
     logging.info("Starting periodic news fetch.")
-    for feed_url in RSS_FEED_URLS:
+    for feed_url in feeds_dict.values():
         try:
             logging.info(f"Fetching feed: {feed_url}")
 
