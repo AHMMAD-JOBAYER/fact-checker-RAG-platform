@@ -1,11 +1,11 @@
 import os
 import logging
+import time
 from dotenv import load_dotenv
-import httpx
-import feedparser
+import curl_cffi
+import feedparser  # pyright: ignore[reportMissingTypeStubs]
 from bs4 import BeautifulSoup
 import chromadb
-import google.generativeai as genai
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
 from fastapi_utils.tasks import repeat_every
@@ -13,30 +13,12 @@ from fastapi_utils.tasks import repeat_every
 from embeddings_tools import HuggingFaceEmbeddingFunction
 from feeds import feeds_dict
 
-load_dotenv()
+_ = load_dotenv()
 
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 CHROMADB_PATH = os.getenv("CHROMADB_PATH", "./chroma_db_data")
 COLLECTION_NAME = os.getenv("COLLECTION_NAME", "news_articles")
 FETCH_INTERVAL_SECONDS = int(os.getenv("FETCH_INTERVAL_SECONDS", 300))
 
-if not GEMINI_API_KEY:
-    raise ValueError("GEMINI_API_KEY not found in environment variables.")
-if len(feeds_dict) == 0:
-    raise ValueError("No valid rss feed urls found")
-
-logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
-)
-
-try:
-    genai.configure(api_key=GEMINI_API_KEY)
-    logging.info("Gemini API configured successfully.")
-except Exception as e:
-    logging.error(f"Failed to configure Gemini API: {e}")
-    logging.error("Please check your GEMINI_API_KEY and internet connection.")
-
-    raise
 
 try:
     client = chromadb.PersistentClient(path=CHROMADB_PATH)
@@ -63,9 +45,11 @@ app = FastAPI(title="News Collector API", version="1.0")
 async def fetch_article_text(url: str) -> str | None:
     """Fetches article HTML and extracts text content."""
     try:
-        async with httpx.AsyncClient() as client:
+        async with curl_cffi.AsyncSession(impersonate="chrome") as client:
+            time.sleep(0.5)
             response = await client.get(url, timeout=30)
-            response.raise_for_status()
+            logging.warning(f"Status code: {response.status_code}")
+            _ = response.raise_for_status()
 
         soup = BeautifulSoup(response.content, "html.parser")
 
@@ -95,13 +79,13 @@ async def fetch_article_text(url: str) -> str | None:
 
         article_text = " ".join(article_text.split())
 
-        if not article_text:
-            logging.warning(f"Could not extract significant text from {url}")
-            return None
+        # if not article_text:
+        #     logging.warning(f"Could not extract significant text from {url}")
+        #     return None
 
         return article_text
 
-    except httpx.RequestError as e:
+    except curl_cffi.CurlError as e:
         logging.error(f"HTTP error fetching {url}: {e}")
         return None
     except Exception as e:
@@ -113,6 +97,7 @@ async def process_rss_entry(entry):
     """Processes a single RSS entry, fetches article, and stores in ChromaDB."""
     link = entry.get("link")
     title = entry.get("title")
+    pubDate = entry.get("pubDate") or entry.get("published") or ""
 
     doc_id = link or entry.get("guid")
 
@@ -135,7 +120,9 @@ async def process_rss_entry(entry):
     article_text = await fetch_article_text(link)
 
     if not article_text:
-        logging.warning(f"Skipping '{title}': Could not fetch or parse article text.")
+        logging.warning(
+            f"Skipping '{title} {link}': Could not fetch or parse article text."
+        )
         return
 
     combined_text = f"Title: {title}\n\nArticle: {article_text}"
@@ -144,7 +131,7 @@ async def process_rss_entry(entry):
         collection.add(
             documents=[combined_text],
             ids=[doc_id],
-            metadatas=[{"title": title, "link": link}],
+            metadatas=[{"title": title, "link": link, "pubDate": pubDate}],
         )
         logging.info(f"Successfully added '{title}' to ChromaDB.")
     except Exception as e:
@@ -158,7 +145,7 @@ async def fetch_and_process_feeds():
         try:
             logging.info(f"Fetching feed: {feed_url}")
 
-            async with httpx.AsyncClient() as client:
+            async with curl_cffi.AsyncSession(impersonate="chrome") as client:
                 feed_response = await client.get(feed_url, timeout=30)
                 feed_response.raise_for_status()
                 feed_content = feed_response.content
@@ -173,7 +160,7 @@ async def fetch_and_process_feeds():
             for entry in feed.entries:
                 await process_rss_entry(entry)
 
-        except httpx.RequestError as e:
+        except curl_cffi.CurlError as e:
             logging.error(f"HTTP error fetching feed {feed_url}: {e}")
         except Exception as e:
             logging.error(f"Error processing feed {feed_url}: {e}")
@@ -241,6 +228,7 @@ async def search_articles(query_text: str, n_results: int = 5):
                         "id": results["ids"][0][i],
                         "title": results["metadatas"][0][i].get("title", "N/A"),
                         "link": results["metadatas"][0][i].get("link", "N/A"),
+                        "pubDate": results["metadatas"][0][i].get("pubDate", "N/A"),
                         "distance": results["distances"][0][i],
                         "document_snippet": results["documents"][0][i][:500] + "..."
                         if results["documents"][0][i]

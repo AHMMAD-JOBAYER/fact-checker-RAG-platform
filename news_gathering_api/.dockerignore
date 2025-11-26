@@ -1,0 +1,52 @@
+# ----------------------------
+# Python build & cache files
+# ----------------------------
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# ----------------------------
+# Virtual environments
+# ----------------------------
+.venv/
+venv/
+env/
+
+# ----------------------------
+# uv / pip / cache directories
+# ----------------------------
+.uv/
+pip-wheel-metadata/
+*.lock.bak
+
+# ----------------------------
+# IDE / Editor / OS junk
+# ----------------------------
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# ----------------------------
+# Tests, logs, & temp files
+# ----------------------------
+.coverage
+pytest_cache/
+*.log
+*.tmp
+*.bak
+*.env
+.env.local
+
+# ----------------------------
+# Docker-related
+# ----------------------------
+Dockerfile
+docker-compose.yml
