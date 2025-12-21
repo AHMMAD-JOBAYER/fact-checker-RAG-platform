@@ -1,0 +1,7 @@
+recipe-name:
+    @echo "news collector commands"
+
+
+# start uvicorn server
+start-server:
+    uv run uvicorn main:app

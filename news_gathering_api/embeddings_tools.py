@@ -1,6 +1,6 @@
 import torch
-from sentence_transformers import SentenceTransformer
 from chromadb import Documents, EmbeddingFunction, Embeddings
+from sentence_transformers import SentenceTransformer
 
 
 class HuggingFaceEmbeddingFunction(EmbeddingFunction[Documents]):

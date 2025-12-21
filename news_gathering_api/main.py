@@ -1,11 +1,12 @@
-import os
 import logging
+import os
 import time
-from dotenv import load_dotenv
+
+import chromadb
 import curl_cffi
 import feedparser  # pyright: ignore[reportMissingTypeStubs]
 from bs4 import BeautifulSoup
-import chromadb
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
 from fastapi_utils.tasks import repeat_every
@@ -221,24 +222,34 @@ async def search_articles(query_text: str, n_results: int = 5):
         )
 
         formatted_results = []
-        if results and results.get("ids") and results["ids"][0]:
-            for i in range(len(results["ids"][0])):
-                formatted_results.append(
-                    {
-                        "id": results["ids"][0][i],
-                        "title": results["metadatas"][0][i].get("title", "N/A"),
-                        "link": results["metadatas"][0][i].get("link", "N/A"),
-                        "pubDate": results["metadatas"][0][i].get("pubDate", "N/A"),
-                        "distance": results["distances"][0][i],
-                        "document_snippet": results["documents"][0][i][:500] + "..."
-                        if results["documents"][0][i]
-                        else "No content preview",
-                        "full_document_available": results["documents"][0][i]
-                        is not None,
-                    }
-                )
+        if results and results.get("ids") and results["ids"] and results["ids"][0]:
+            for i in range(len(results["ids"][0] or [])):
+                if (
+                    results["metadatas"]
+                    and results["documents"]
+                    and results["distances"]
+                ):
+                    formatted_results.append(
+                        {
+                            "id": results["ids"][0][i],
+                            "title": results["metadatas"][0][i].get("title", "N/A"),
+                            "link": results["metadatas"][0][i].get("link", "N/A"),
+                            "pubDate": results["metadatas"][0][i].get("pubDate", "N/A"),
+                            "distance": results["distances"][0][i],
+                            "document_snippet": results["documents"][0][i][:500] + "..."
+                            if results["documents"][0][i]
+                            else "No content preview",
+                            "full_document_available": results["documents"][0][i]
+                            is not None,
+                        }
+                    )
 
-        return JSONResponse(content={"query": query_text, "results": formatted_results})
+        return JSONResponse(
+            content={
+                "query": query_text,
+                "results": formatted_results if formatted_results else [],
+            }
+        )
 
     except Exception as e:
         logging.error(f"Error during search: {e}")
