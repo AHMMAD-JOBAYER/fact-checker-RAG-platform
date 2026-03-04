@@ -1,10 +1,11 @@
 from enum import Enum
+import asyncio
 import os
 import logging
 from io import BytesIO
 from dotenv import load_dotenv
 import httpx
-import google.generativeai as genai
+import ollama
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, HttpUrl, model_validator
@@ -14,13 +15,9 @@ from PIL import Image, UnidentifiedImageError
 
 load_dotenv()
 
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 NEWS_COLLECTOR_API_URL = os.getenv("NEWS_COLLECTOR_API_URL", "http://localhost:8000")
-LLM_MODEL_NAME = "gemini-2.0-flash"
-IMAGE_LLM_MODEL_NAME = "gemini-2.0-flash"
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:1.5b")
 
-if not GEMINI_API_KEY:
-    raise ValueError("GEMINI_API_KEY not found in environment variables.")
 if not NEWS_COLLECTOR_API_URL:
     raise ValueError("NEWS_COLLECTOR_API_URL not found in environment variables.")
 
@@ -28,17 +25,7 @@ logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
 )
 
-try:
-    genai.configure(api_key=GEMINI_API_KEY)
-
-    llm_model = genai.GenerativeModel(LLM_MODEL_NAME)
-    image_model = genai.GenerativeModel(IMAGE_LLM_MODEL_NAME)
-    logging.info(
-        f"Gemini models ({LLM_MODEL_NAME}, {IMAGE_LLM_MODEL_NAME}) configured successfully."
-    )
-except Exception as e:
-    logging.error(f"Failed to configure Gemini API or models: {e}")
-    raise
+logging.info(f"Ollama model configured: {OLLAMA_MODEL}")
 
 
 class CheckRequest(BaseModel):
@@ -188,32 +175,9 @@ async def fetch_image_data(url: str) -> Image.Image | None:
 
 
 async def get_image_description(image: Image.Image) -> str | None:
-    """Uses Gemini to generate a textual description of an image."""
-    try:
-        prompt = "Describe this image factually and concisely, focusing on elements relevant to potential news events."
-        response = await image_model.generate_content_async([prompt, image])
-
-        if not response.candidates:
-            logging.warning("Image description generation blocked or failed.")
-
-            try:
-                feedback = response.prompt_feedback
-                logging.warning(f"Prompt Feedback: {feedback}")
-            except Exception:
-                pass
-            return None
-
-        description = response.text.strip()
-        logging.info(f"Generated image description: {description[:100]}...")
-        return description
-    except Exception as e:
-        logging.error(f"Error generating image description with Gemini: {e}")
-
-        try:
-            logging.error(f"Gemini response parts: {response.parts}")
-        except Exception:
-            pass
-        return None
+    """Image description disabled - using Ollama local LLM without vision support."""
+    logging.info("Image description is currently disabled.")
+    return None
 
 
 async def search_news_collector(
@@ -243,8 +207,8 @@ async def search_news_collector(
 
 async def generate_verdict(
     original_input: Any, input_type: str, context_articles: List[SearchResult]
-) -> (VerdictType, str):
-    """Uses Gemini to generate a verdict based on input and context."""
+) -> tuple[str, str]:
+    """Uses Ollama to generate a verdict based on input and context."""
     prompt_parts = []
 
     if input_type == "text":
@@ -280,48 +244,31 @@ async def generate_verdict(
     )
 
     try:
-        model_to_use = image_model if input_type == "image" else llm_model
+        full_prompt = "\n".join(prompt_parts)
 
-        response = await model_to_use.generate_content_async(prompt_parts)
+        response = await asyncio.to_thread(
+            ollama.generate, model=OLLAMA_MODEL, prompt=full_prompt, stream=False
+        )
 
-        if not response.candidates:
-            logging.warning("Verdict generation failed or was blocked.")
-            try:
-                feedback = response.prompt_feedback
-                logging.warning(f"Prompt Feedback: {feedback}")
-                return "Verdict generation failed. The request may have been blocked due to safety settings or other issues."
-            except Exception:
-                return "Verdict generation failed due to an unknown issue or content blocking."
+        verdict_explanation = response["response"].strip()
 
-        verdict_explanation = response.text.strip()
-        prompt_parts = [
-            "This is a fact-checking verdict based on the following text:",
-            verdict_explanation,
-            "State one of the following for the verdict only, no other text:\n\n",
-            ", ".join([', '.join(verdict.value for verdict in VerdictType)])
-        ]
-        response = await model_to_use.generate_content_async(prompt_parts)
+        verdict_prompt = f"""Based on this fact-checking analysis:
+{verdict_explanation}
 
-        if not response.candidates:
-            logging.warning("Verdict explanation generation failed or was blocked.")
-            try:
-                feedback = response.prompt_feedback
-                logging.warning(f"Prompt Feedback: {feedback}")
-                return "Verdict explanation generation failed. The request may have been blocked due to safety settings or other issues."
-            except Exception:
-                return "Verdict explanation generation failed due to an unknown issue or content blocking."
+State only ONE of the following as your verdict (no other text):
+Supported, Contradicted, Insufficient Information, Mixed/Complex, Unknown"""
 
-        verdict = response.text.strip()
-        logging.info("Generated verdict successfully.")
+        verdict_response = await asyncio.to_thread(
+            ollama.generate, model=OLLAMA_MODEL, prompt=verdict_prompt, stream=False
+        )
+
+        verdict = verdict_response["response"].strip()
+        logging.info(f"Generated verdict successfully: {verdict}")
         return verdict, verdict_explanation
-    except Exception as e:
-        logging.error(f"Error generating verdict with Gemini: {e}")
 
-        try:
-            logging.error(f"Gemini response parts: {response.parts}")
-        except Exception:
-            pass
-        return f"Error generating verdict: {e}"
+    except Exception as e:
+        logging.error(f"Error generating verdict with Ollama: {e}")
+        return "Error", f"Error generating verdict: {e}"
 
 
 @app.post("/check", response_model=CheckResponse)
@@ -393,9 +340,14 @@ async def check_content(request: CheckRequest):
             "Skipping news collector search due to missing or placeholder query text."
         )
 
-    verdict, verdict_explanation = await generate_verdict(
+    verdict_str, verdict_explanation = await generate_verdict(
         original_input_for_llm, input_type, related_articles
     )
+
+    try:
+        verdict = VerdictType(verdict_str)
+    except ValueError:
+        verdict = VerdictType.UNKNOWN
 
     return CheckResponse(
         query_type=input_type,
