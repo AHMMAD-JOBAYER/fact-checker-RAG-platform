@@ -220,7 +220,7 @@ async def generate_verdict(
         prompt_parts.append(original_input)
     elif input_type == "article":
         prompt_parts.append(
-            f"Analyze the main points or claims of the following article text: '{original_input[:2000]}...'"
+            f"Analyze the main points or claims of the following article text: '{original_input[:500]}...'"
         )
 
     if context_articles:
@@ -255,14 +255,52 @@ async def generate_verdict(
         verdict_prompt = f"""Based on this fact-checking analysis:
 {verdict_explanation}
 
-State only ONE of the following as your verdict (no other text):
-Supported, Contradicted, Insufficient Information, Mixed/Complex, Unknown"""
+State ONLY ONE word as your verdict - choose exactly from these options (no other text):
+SUPPORTED, CONTRADICTED, INSUFFICIENT INFORMATION, MIXED/COMPLEX, UNKNOWN"""
 
         verdict_response = await asyncio.to_thread(
             ollama.generate, model=OLLAMA_MODEL, prompt=verdict_prompt, stream=False
         )
 
-        verdict = verdict_response["response"].strip()
+        verdict_raw = verdict_response["response"].strip().upper()
+
+        # Fuzzy match the verdict
+        if (
+            "SUPPORT" in verdict_raw
+            or "TRUE" in verdict_raw
+            or "ACCURATE" in verdict_raw
+        ):
+            verdict = "Supported"
+        elif (
+            "CONTRADICT" in verdict_raw
+            or "FALSE" in verdict_raw
+            or "WRONG" in verdict_raw
+            or "DENIED" in verdict_raw
+        ):
+            verdict = "Contradicted"
+        elif (
+            "INSUFFICIENT" in verdict_raw
+            or "NOT ENOUGH" in verdict_raw
+            or "LIMITED" in verdict_raw
+            or "UNABLE" in verdict_raw
+        ):
+            verdict = "Insufficient Information"
+        elif (
+            "MIXED" in verdict_raw
+            or "COMPLEX" in verdict_raw
+            or "PARTIAL" in verdict_raw
+            or "NUANCED" in verdict_raw
+        ):
+            verdict = "Mixed/Complex"
+        elif (
+            "UNKNOWN" in verdict_raw
+            or "UNABLE" in verdict_raw
+            or "CLEAR" not in verdict_raw
+        ):
+            verdict = "Unknown"
+        else:
+            verdict = "Unknown"
+
         logging.info(f"Generated verdict successfully: {verdict}")
         return verdict, verdict_explanation
 

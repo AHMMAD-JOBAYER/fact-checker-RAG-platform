@@ -9,8 +9,8 @@ dev:
     PUBLIC_BACKEND_API_URL=http://localhost:8001 bun run dev
 
 # Start development server on custom port
-dev PORT:
-    PUBLIC_BACKEND_API_URL=http://localhost:8001 bun run dev --port {{PORT}}
+# dev PORT:
+#     PUBLIC_BACKEND_API_URL=http://localhost:8001 bun run dev --port {{PORT}}
 
 # Build for production
 build:
