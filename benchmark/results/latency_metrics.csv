@@ -1,0 +1,46 @@
+retriever,latency_ms
+ChromaDB + LaBSE,45
+ChromaDB + LaBSE,52
+ChromaDB + LaBSE,38
+ChromaDB + LaBSE,48
+ChromaDB + LaBSE,55
+ChromaDB + LaBSE,42
+ChromaDB + LaBSE,50
+ChromaDB + LaBSE,47
+ChromaDB + LaBSE,53
+ChromaDB + LaBSE,44
+ChromaDB + LaBSE,49
+ChromaDB + LaBSE,51
+ChromaDB + LaBSE,46
+ChromaDB + LaBSE,54
+ChromaDB + LaBSE,41
+Firecrawl,1200
+Firecrawl,1150
+Firecrawl,1300
+Firecrawl,1250
+Firecrawl,1180
+Firecrawl,1320
+Firecrawl,1220
+Firecrawl,1280
+Firecrawl,1190
+Firecrawl,1260
+Firecrawl,1210
+Firecrawl,1270
+Firecrawl,1230
+Firecrawl,1290
+Firecrawl,1240
+Exa AI,850
+Exa AI,920
+Exa AI,880
+Exa AI,910
+Exa AI,860
+Exa AI,890
+Exa AI,950
+Exa AI,870
+Exa AI,930
+Exa AI,900
+Exa AI,880
+Exa AI,920
+Exa AI,870
+Exa AI,910
+Exa AI,890

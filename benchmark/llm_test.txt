@@ -1,0 +1,10 @@
+বিনা প্রতিদ্বন্দ্বিতায় মোহামেডান স্পোর্টিং ক্লাব লিমিটেডের সভাপতি নির্বাচিত হয়েছেন বিএনপি দলীয় সংসদ সদস্য বরকতউল্লাহ বুলু -> correct: supported, SLM: supported
+বিনা প্রতিদ্বন্দ্বিতায় মোহামেডান স্পোর্টিং ক্লাব লিমিটেডের সভাপতি নির্বাচিত হয়েছেন তারেক রহমান -> correct: Contradicted, SLM: insufficient information
+ডঃ ইউনুস বাংলাদেশের প্রধানমন্ত্রী হয়েছেন -> correct: insufficient information, SLM: insufficient information
+ত্রয়োদশ জাতীয় সংসদ নির্বাচনের প্রতিটি ধাপে ‘ইলেকশন ইঞ্জিনিয়ারিং’ হয়েছে বলে অভিযোগ করেছেন বাংলাদেশ জামায়াতে ইসলামীর সেক্রেটারি জেনারেল মিয়া গোলাম পরওয়ার -> both supported
+ত্রয়োদশ জাতীয় সংসদ নির্বাচন সুষ্ঠ হয়েছে বললেন  বাংলাদেশ জামায়াতে ইসলামীর সেক্রেটারি জেনারেল মিয়া গোলাম পরওয়ার == Correct: Contradicted, SLM: Supported
+পরিস্থিতি সামাল দিতে দ্বিগুণের বেশি দামে ২ কার্গো এলএনজি কিনলো সরকার -> Correct: Supported, SLM: Supported
+কার্গো এলএনজি বিক্রি করলো সরকার -> Correct: Contradicted, SLM: Insufficient information
+ইরানের রাজধানী তেহরানে নতুন করে হামলা শুরু করেছে ইসরায়েল -> Correct: Supported, SLM: Supported
+বাংলাদেশ এ হামলা শুরু করেছে ইসরায়েল -> Correct: Contradicted, SLM: Insufficient Information
+তারেক রহমানের বিড়াল জেবু মারা গেছে -> Correct: Insufficient information, SLM: Insufficient information

@@ -1,38 +1,32 @@
-# sv
+# Fact Checker Frontend
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+Web interface for the Fact-Checker RAG Platform built with **SvelteKit (Svelte 5)**, **TypeScript**, **TailwindCSS v4**, and **DaisyUI v5**.
 
-## Creating a project
+## Features
 
-If you're seeing this, you've probably already done this step. Congrats!
+- **Multi-Mode Claim Submission**: Tabbed interface supporting **Text**, **Image URL**, and **Article URL** verification.
+- **Structured Verdict Display**: Color-coded verdict badges (`Supported`, `Contradicted`, `Insufficient Information`, `Mixed/Complex`, `Unknown`), Markdown-rendered LLM explanations (`marked`), and expandable supporting news article cards with source links and cosine distance scores.
+- **Theme Switcher**: Built-in DaisyUI theme selector (`light`, `dark`, `cupcake`, `cyberpunk`, `synthwave`).
 
-```bash
-# create a new project in the current directory
-npx sv create
+## Environment Variables
 
-# create a new project in my-app
-npx sv create my-app
+Copy `.env.example` to `.env`:
+
+```env
+PUBLIC_BACKEND_API_URL=http://localhost:8001
 ```
 
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+## Running Locally
 
 ```bash
-npm run dev
+# Install dependencies (Bun)
+just install
 
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
+# Start dev server (port 5173)
+just dev
+
+# Type-check, lint, and build
+just check
+just lint
+just build
 ```
-
-## Building
-
-To create a production version of your app:
-
-```bash
-npm run build
-```
-
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.

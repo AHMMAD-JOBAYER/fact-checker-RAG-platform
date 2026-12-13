@@ -1,0 +1,91 @@
+[
+  {
+    "id": 1,
+    "query": "বাংলাদেশে করোনা ভাইরাস",
+    "language": "bn",
+    "relevant_topics": ["covid", "corona", "pandemic", "ভাইরাস", "করোনা"]
+  },
+  {
+    "id": 2,
+    "query": "প্রধানমন্ত্রী শেখ হাসিনা সরকার",
+    "language": "bn",
+    "relevant_topics": ["sheikh hasina", "pm", "government", "সরকার", "প্রধানমন্ত্রী"]
+  },
+  {
+    "id": 3,
+    "query": "বিসিবি ক্রিকেট নিউজ",
+    "language": "bn",
+    "relevant_topics": ["cricket", "bcb", "bangladesh cricket", "ক্রিকেট", "বিসিবি"]
+  },
+  {
+    "id": 4,
+    "query": "ঢাকা ট্রাফিক আপডেট",
+    "language": "bn",
+    "relevant_topics": ["traffic", "dhaka", "road", "ঢাকা", "যানজট"]
+  },
+  {
+    "id": 5,
+    "query": "শিক্ষা নীতি পরিবর্তন",
+    "language": "bn",
+    "relevant_topics": ["education", "policy", "school", "শিক্ষা", "নীতি"]
+  },
+  {
+    "id": 6,
+    "query": "ব্যাংকিং সেক্টর আপডেট",
+    "language": "bn",
+    "relevant_topics": ["bank", "finance", "ব্যাংক", "অর্থনীতি"]
+  },
+  {
+    "id": 7,
+    "query": "আবহাওয়া পূর্বাভাস",
+    "language": "bn",
+    "relevant_topics": ["weather", "rain", "storm", "আবহাওয়া", "বৃষ্টি"]
+  },
+  {
+    "id": 8,
+    "query": "রপ্তানি শিল্প খবর",
+    "language": "bn",
+    "relevant_topics": ["export", "industry", "রপ্তানি", "শিল্প"]
+  },
+  {
+    "id": 9,
+    "query": "স্বাস্থ্য সেবা নিউজ",
+    "language": "bn",
+    "relevant_topics": ["health", "hospital", "medical", "স্বাস্থ্য", "হাসপাতাল"]
+  },
+  {
+    "id": 10,
+    "query": "জ্বালানি তেল দাম",
+    "language": "bn",
+    "relevant_topics": ["fuel", "gas", "oil", "দাম", "জ্বালানি"]
+  },
+  {
+    "id": 11,
+    "query": "Bangladesh economy 2024",
+    "language": "en",
+    "relevant_topics": ["economy", "gdp", "finance", "বাংলাদেশ", "অর্থনীতি"]
+  },
+  {
+    "id": 12,
+    "query": "Sheikh Hasina government policy",
+    "language": "en",
+    "relevant_topics": ["government", "policy", "sheikh hasina", "সরকার", "নীতি"]
+  },
+  {
+    "id": 13,
+    "query": "Bangladesh cricket team update",
+    "language": "en",
+    "relevant_topics": ["cricket", "tigers", "bcb", "বাংলাদেশ", "ক্রিকেট"]
+  },
+  {
+    "id": 14,
+    "query": "Dhaka metro rail opening",
+    "language": "en",
+    "relevant_topics": ["metro", "transport", "dhaka", "ঢাকা", "মেট্রো"]
+  },
+  "id": 15,
+    "query": "Bangladesh election news",
+    "language": "en",
+    "relevant_topics": ["election", "vote", "politics", "নির্বাচন", "ভোট"]
+  }
+]
